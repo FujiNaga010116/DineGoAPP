@@ -3,7 +3,7 @@
 // Completely separated layouts from the Customer Storefront (No shared Header/Footer)
 // ==============================================================================
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, lazy, Suspense } from 'react';
 import {
   Store,
   ShieldCheck,
@@ -53,12 +53,25 @@ import {
   CreditCard,
 } from 'lucide-react';
 import type { Role, User, Order, OrderStatus, MenuItem, Merchant, DriverProfile, DeliveryDisputeReport } from '../../types';
-import { OrderChatModal } from './components/OrderChatModal';
 import type { NavTab } from './components/Header';
 import { adminApi } from '../../api/client';
-import { AdminOverviewTab } from '../admin/tabs/AdminOverviewTab';
-import { AdminKnowledgeTab } from '../admin/tabs/AdminKnowledgeTab';
-import { AdminSettingsTab } from '../admin/tabs/AdminSettingsTab';
+import type { CateringBillData } from '../customer/components/CateringFinalBillModal';
+
+const OrderChatModal = lazy(() =>
+  import('./components/OrderChatModal').then((m) => ({ default: m.OrderChatModal })),
+);
+const AdminOverviewTab = lazy(() =>
+  import('../admin/tabs/AdminOverviewTab').then((m) => ({ default: m.AdminOverviewTab })),
+);
+const AdminKnowledgeTab = lazy(() =>
+  import('../admin/tabs/AdminKnowledgeTab').then((m) => ({ default: m.AdminKnowledgeTab })),
+);
+const AdminSettingsTab = lazy(() =>
+  import('../admin/tabs/AdminSettingsTab').then((m) => ({ default: m.AdminSettingsTab })),
+);
+const CateringFinalBillModal = lazy(() =>
+  import('../customer/components/CateringFinalBillModal').then((m) => ({ default: m.CateringFinalBillModal })),
+);
 import {
   EVENT_THEME_OPTIONS,
   GOLDEN_HOUR_24H_OPTIONS,
@@ -71,10 +84,6 @@ import {
   type ManagedVoucher,
   type VoucherEventTheme,
 } from '../../utils/vouchers';
-import {
-  CateringFinalBillModal,
-  type CateringBillData,
-} from '../customer/components/CateringFinalBillModal';
 import { NotificationBell } from './components/NotificationBell';
 
 interface DashboardPageProps {
@@ -2490,21 +2499,23 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
 
             {/* ADMIN TAB 1: OVERVIEW */}
             {currentAdminTab === 'admin-overview' && (
-              <AdminOverviewTab
-                adminSystem={adminSystem}
-                platformCommissionRate={platformCommissionRate}
-                validOrders={validOrders}
-                orders={orders}
-                approvedFeasts={approvedFeasts}
-                feastBookings={feastBookings}
-                allMerchants={allMerchants}
-                driversList={driversList}
-                allUsersList={allUsersList}
-                foodDeliveryGmv={foodDeliveryGmv}
-                cateringFeastGmv={cateringFeastGmv}
-                totalGmvReal={totalGmvReal}
-                sevenDayGmvChart={sevenDayGmvChart}
-              />
+              <Suspense fallback={<div className="dinego-shimmer" style={{ height: 320, borderRadius: 14 }} />}>
+                <AdminOverviewTab
+                  adminSystem={adminSystem}
+                  platformCommissionRate={platformCommissionRate}
+                  validOrders={validOrders}
+                  orders={orders}
+                  approvedFeasts={approvedFeasts}
+                  feastBookings={feastBookings}
+                  allMerchants={allMerchants}
+                  driversList={driversList}
+                  allUsersList={allUsersList}
+                  foodDeliveryGmv={foodDeliveryGmv}
+                  cateringFeastGmv={cateringFeastGmv}
+                  totalGmvReal={totalGmvReal}
+                  sevenDayGmvChart={sevenDayGmvChart}
+                />
+              </Suspense>
             )}
 
             {/* ADMIN TAB 2: MERCHANTS & KYC MODERATION */}
@@ -5689,26 +5700,28 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
 
             {/* ADMIN TAB: AI LOCAL CULINARY KNOWLEDGE BASE (RAG CRUD - SQL SERVER) */}
             {currentAdminTab === 'admin-knowledge' && (
-              <AdminKnowledgeTab
-                knowledgeChunks={knowledgeChunks}
-                kbSearchQuery={kbSearchQuery}
-                setKbSearchQuery={setKbSearchQuery}
-                kbSourceInput={kbSourceInput}
-                setKbSourceInput={setKbSourceInput}
-                kbContentInput={kbContentInput}
-                setKbContentInput={setKbContentInput}
-                kbSaving={kbSaving}
-                aiSystemPrompt={aiSystemPrompt}
-                setAiSystemPrompt={setAiSystemPrompt}
-                aiPromptSaving={aiPromptSaving}
-                showAiPromptModal={showAiPromptModal}
-                setShowAiPromptModal={setShowAiPromptModal}
-                showKbCreateModal={showKbCreateModal}
-                setShowKbCreateModal={setShowKbCreateModal}
-                handleSaveAiSystemPrompt={handleSaveAiSystemPrompt}
-                handleAddKnowledgeChunk={handleAddKnowledgeChunk}
-                handleDeleteKnowledgeChunk={handleDeleteKnowledgeChunk}
-              />
+              <Suspense fallback={<div className="dinego-shimmer" style={{ height: 280, borderRadius: 14 }} />}>
+                <AdminKnowledgeTab
+                  knowledgeChunks={knowledgeChunks}
+                  kbSearchQuery={kbSearchQuery}
+                  setKbSearchQuery={setKbSearchQuery}
+                  kbSourceInput={kbSourceInput}
+                  setKbSourceInput={setKbSourceInput}
+                  kbContentInput={kbContentInput}
+                  setKbContentInput={setKbContentInput}
+                  kbSaving={kbSaving}
+                  aiSystemPrompt={aiSystemPrompt}
+                  setAiSystemPrompt={setAiSystemPrompt}
+                  aiPromptSaving={aiPromptSaving}
+                  showAiPromptModal={showAiPromptModal}
+                  setShowAiPromptModal={setShowAiPromptModal}
+                  showKbCreateModal={showKbCreateModal}
+                  setShowKbCreateModal={setShowKbCreateModal}
+                  handleSaveAiSystemPrompt={handleSaveAiSystemPrompt}
+                  handleAddKnowledgeChunk={handleAddKnowledgeChunk}
+                  handleDeleteKnowledgeChunk={handleDeleteKnowledgeChunk}
+                />
+              </Suspense>
             )}
 
             {/* ADMIN TAB 6: USERS & ROLE MANAGEMENT — ARCHITECTURAL 3-COLUMN DIRECTORY */}
@@ -6239,26 +6252,28 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
 
             {/* ADMIN TAB 7: PLATFORM SETTINGS & AUDIT LOGS */}
             {currentAdminTab === 'admin-settings' && (
-              <AdminSettingsTab
-                adminSettingsSubTab={adminSettingsSubTab}
-                setAdminSettingsSubTab={setAdminSettingsSubTab}
-                platformCommissionRate={platformCommissionRate}
-                setPlatformCommissionRate={setPlatformCommissionRate}
-                peakHourSurgeFee={peakHourSurgeFee}
-                setPeakHourSurgeFee={setPeakHourSurgeFee}
-                minOrderForFreeShipping={minOrderForFreeShipping}
-                setMinOrderForFreeShipping={setMinOrderForFreeShipping}
-                autoDispatchRangeKm={autoDispatchRangeKm}
-                setAutoDispatchRangeKm={setAutoDispatchRangeKm}
-                maintenanceMode={maintenanceMode}
-                setMaintenanceMode={setMaintenanceMode}
-                adminAuditLogs={adminAuditLogs}
-                adminAuditSearch={adminAuditSearch}
-                setAdminAuditSearch={setAdminAuditSearch}
-                appendAuditLog={appendAuditLog}
-                setConfigSavedBanner={setConfigSavedBanner}
-                triggerAdminToast={triggerAdminToast}
-              />
+              <Suspense fallback={<div className="dinego-shimmer" style={{ height: 280, borderRadius: 14 }} />}>
+                <AdminSettingsTab
+                  adminSettingsSubTab={adminSettingsSubTab}
+                  setAdminSettingsSubTab={setAdminSettingsSubTab}
+                  platformCommissionRate={platformCommissionRate}
+                  setPlatformCommissionRate={setPlatformCommissionRate}
+                  peakHourSurgeFee={peakHourSurgeFee}
+                  setPeakHourSurgeFee={setPeakHourSurgeFee}
+                  minOrderForFreeShipping={minOrderForFreeShipping}
+                  setMinOrderForFreeShipping={setMinOrderForFreeShipping}
+                  autoDispatchRangeKm={autoDispatchRangeKm}
+                  setAutoDispatchRangeKm={setAutoDispatchRangeKm}
+                  maintenanceMode={maintenanceMode}
+                  setMaintenanceMode={setMaintenanceMode}
+                  adminAuditLogs={adminAuditLogs}
+                  adminAuditSearch={adminAuditSearch}
+                  setAdminAuditSearch={setAdminAuditSearch}
+                  appendAuditLog={appendAuditLog}
+                  setConfigSavedBanner={setConfigSavedBanner}
+                  triggerAdminToast={triggerAdminToast}
+                />
+              </Suspense>
             )}
           </div>
         </div>
@@ -11224,21 +11239,29 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
         </div>
       )}
 
-      <CateringFinalBillModal
-        bill={activeFeastBillModal}
-        onClose={() => setActiveFeastBillModal(null)}
-      />
+      {activeFeastBillModal && (
+        <Suspense fallback={null}>
+          <CateringFinalBillModal
+            bill={activeFeastBillModal}
+            onClose={() => setActiveFeastBillModal(null)}
+          />
+        </Suspense>
+      )}
 
-      <OrderChatModal
-        isOpen={Boolean(merchantChatOrder)}
-        onClose={() => setMerchantChatOrder(null)}
-        order={merchantChatOrder}
-        currentUserRole="MERCHANT"
-        currentUserId={currentMerchant?.id || 'merchant-store'}
-        currentUserName={currentMerchant?.name || 'Nhà hàng'}
-        defaultChannel="CUSTOMER_MERCHANT"
-        assignedDriverName={merchantChatOrder?.assignedDriverName || undefined}
-      />
+      {merchantChatOrder && (
+        <Suspense fallback={null}>
+          <OrderChatModal
+            isOpen={Boolean(merchantChatOrder)}
+            onClose={() => setMerchantChatOrder(null)}
+            order={merchantChatOrder}
+            currentUserRole="MERCHANT"
+            currentUserId={currentMerchant?.id || 'merchant-store'}
+            currentUserName={currentMerchant?.name || 'Nhà hàng'}
+            defaultChannel="CUSTOMER_MERCHANT"
+            assignedDriverName={merchantChatOrder?.assignedDriverName || undefined}
+          />
+        </Suspense>
+      )}
     </div>
   );
 };

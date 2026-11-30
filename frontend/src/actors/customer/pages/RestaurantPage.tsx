@@ -1484,6 +1484,8 @@ export const RestaurantPage: React.FC<RestaurantPageProps> = ({
                   <img
                     src={dish.imageUrl}
                     alt={dish.name}
+                    loading="lazy"
+                    decoding="async"
                     style={{ width: '100%', height: '100%', objectFit: 'cover' }}
                   />
                   {!dish.isAvailable && (
@@ -1715,6 +1717,8 @@ export const RestaurantPage: React.FC<RestaurantPageProps> = ({
                 <img
                   src={selectedDish.imageUrl}
                   alt={selectedDish.name}
+                  loading="lazy"
+                  decoding="async"
                   style={{ width: '100%', height: '100%', objectFit: 'cover' }}
                 />
                 <button

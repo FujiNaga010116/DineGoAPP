@@ -7,29 +7,224 @@
 // - Clean separate logout with NO role-switching buttons in each portal
 // ==============================================================================
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef, lazy, Suspense } from 'react';
 import { Header, type NavTab } from './actors/common/components/Header';
 import { Footer } from './actors/common/components/Footer';
 import { HomePage } from './actors/customer/pages/HomePage';
-import { RestaurantPage } from './actors/customer/pages/RestaurantPage';
-import { CheckoutPage } from './actors/customer/pages/CheckoutPage';
-import { OrdersPage } from './actors/customer/pages/OrdersPage';
-import { CateringPage } from './actors/customer/pages/CateringPage';
-import { GroupOrderPage } from './actors/customer/pages/GroupOrderPage';
-import { VoucherHuntPage } from './actors/customer/pages/VoucherHuntPage';
-import { AiGuidePage } from './actors/customer/pages/AiGuidePage';
-import { TrackingPage } from './actors/driver/pages/DriverTrackingPage';
-import { DashboardPage } from './actors/common/DashboardPage';
-import { CustomerProfilePage } from './actors/customer/pages/CustomerProfilePage';
-import { AuthModal } from './actors/common/components/AuthModal';
-import { ReviewModal } from './actors/customer/components/ReviewModal';
-import { MerchantRegistrationModal } from './actors/merchant/components/MerchantRegistrationModal';
-import { MerchantSetupScreen } from './actors/merchant/components/MerchantSetupScreen';
-import { AddressSetupModal } from './actors/common/components/AddressSetupModal';
-import { FloatingAiChatWidget } from './actors/common/components/FloatingAiChatWidget';
-import { CustomerDepositQrModal, CustomerDepositNoticeData } from './actors/customer/components/CustomerDepositQrModal';
 import { CartProvider } from './context/CartContext';
 import { API_BASE_URL, MOCK_MERCHANTS, MOCK_MENU_ITEMS, MOCK_DRIVERS, MOCK_USERS, isDriverProfileVerified, adminApi } from './api/client';
+import type { CustomerDepositNoticeData } from './actors/customer/components/CustomerDepositQrModal';
+import { buildPathFromRoute, parseUrlToRoute } from './utils/router';
+
+const RestaurantPage = lazy(() =>
+  import('./actors/customer/pages/RestaurantPage').then((m) => ({ default: m.RestaurantPage })),
+);
+const CheckoutPage = lazy(() =>
+  import('./actors/customer/pages/CheckoutPage').then((m) => ({ default: m.CheckoutPage })),
+);
+const OrdersPage = lazy(() =>
+  import('./actors/customer/pages/OrdersPage').then((m) => ({ default: m.OrdersPage })),
+);
+const CateringPage = lazy(() =>
+  import('./actors/customer/pages/CateringPage').then((m) => ({ default: m.CateringPage })),
+);
+const GroupOrderPage = lazy(() =>
+  import('./actors/customer/pages/GroupOrderPage').then((m) => ({ default: m.GroupOrderPage })),
+);
+const VoucherHuntPage = lazy(() =>
+  import('./actors/customer/pages/VoucherHuntPage').then((m) => ({ default: m.VoucherHuntPage })),
+);
+const AiGuidePage = lazy(() =>
+  import('./actors/customer/pages/AiGuidePage').then((m) => ({ default: m.AiGuidePage })),
+);
+const TrackingPage = lazy(() =>
+  import('./actors/driver/pages/DriverTrackingPage').then((m) => ({ default: m.TrackingPage })),
+);
+const DashboardPage = lazy(() =>
+  import('./actors/common/DashboardPage').then((m) => ({ default: m.DashboardPage })),
+);
+const CustomerProfilePage = lazy(() =>
+  import('./actors/customer/pages/CustomerProfilePage').then((m) => ({ default: m.CustomerProfilePage })),
+);
+const AuthModal = lazy(() =>
+  import('./actors/common/components/AuthModal').then((m) => ({ default: m.AuthModal })),
+);
+const ReviewModal = lazy(() =>
+  import('./actors/customer/components/ReviewModal').then((m) => ({ default: m.ReviewModal })),
+);
+const MerchantRegistrationModal = lazy(() =>
+  import('./actors/merchant/components/MerchantRegistrationModal').then((m) => ({ default: m.MerchantRegistrationModal })),
+);
+const MerchantSetupScreen = lazy(() =>
+  import('./actors/merchant/components/MerchantSetupScreen').then((m) => ({ default: m.MerchantSetupScreen })),
+);
+const AddressSetupModal = lazy(() =>
+  import('./actors/common/components/AddressSetupModal').then((m) => ({ default: m.AddressSetupModal })),
+);
+const FloatingAiChatWidget = lazy(() =>
+  import('./actors/common/components/FloatingAiChatWidget').then((m) => ({ default: m.FloatingAiChatWidget })),
+);
+const CustomerDepositQrModal = lazy(() =>
+  import('./actors/customer/components/CustomerDepositQrModal').then((m) => ({ default: m.CustomerDepositQrModal })),
+);
+
+function PageLoaderFallback({
+  mode = 'storefront',
+  label = 'Đang tải...',
+}: {
+  mode?: 'storefront' | 'portal';
+  label?: string;
+}) {
+  return (
+    <>
+      <div className="dinego-top-loader" aria-hidden="true">
+        <div className="dinego-top-loader-bar" />
+      </div>
+
+      {mode === 'portal' ? (
+        <div
+          style={{
+            height: '100%',
+            minHeight: '78vh',
+            display: 'grid',
+            gridTemplateColumns: '240px 1fr',
+            gap: 20,
+            padding: 20,
+            background: '#F4F6F8',
+          }}
+        >
+          <div
+            style={{
+              background: '#FFFFFF',
+              borderRadius: 14,
+              border: '1px solid #E5E7EB',
+              padding: 16,
+              display: 'flex',
+              flexDirection: 'column',
+              gap: 10,
+            }}
+          >
+            <div className="dinego-shimmer" style={{ height: 32, width: '72%', borderRadius: 8, marginBottom: 8 }} />
+            {[1, 2, 3, 4, 5, 6].map((i) => (
+              <div key={i} className="dinego-shimmer" style={{ height: 36, borderRadius: 8 }} />
+            ))}
+          </div>
+
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+            <div
+              style={{
+                background: '#FFFFFF',
+                borderRadius: 14,
+                border: '1px solid #E5E7EB',
+                padding: '16px 20px',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+              }}
+            >
+              <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+                <div className="dinego-spinner" />
+                <span style={{ fontSize: '0.92rem', fontWeight: 700, color: '#111827' }}>{label}</span>
+              </div>
+              <div className="dinego-shimmer" style={{ width: 110, height: 30, borderRadius: 8 }} />
+            </div>
+
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, minmax(0, 1fr))', gap: 14 }}>
+              {[1, 2, 3, 4].map((i) => (
+                <div
+                  key={i}
+                  style={{
+                    background: '#FFFFFF',
+                    borderRadius: 12,
+                    border: '1px solid #E5E7EB',
+                    padding: 16,
+                    display: 'flex',
+                    flexDirection: 'column',
+                    gap: 10,
+                  }}
+                >
+                  <div className="dinego-shimmer" style={{ height: 12, width: '50%', borderRadius: 6 }} />
+                  <div className="dinego-shimmer" style={{ height: 24, width: '75%', borderRadius: 6 }} />
+                </div>
+              ))}
+            </div>
+
+            <div
+              style={{
+                flex: 1,
+                background: '#FFFFFF',
+                borderRadius: 14,
+                border: '1px solid #E5E7EB',
+                padding: 18,
+                display: 'flex',
+                flexDirection: 'column',
+                gap: 12,
+              }}
+            >
+              {[1, 2, 3, 4, 5].map((i) => (
+                <div key={i} className="dinego-shimmer" style={{ height: 46, borderRadius: 10 }} />
+              ))}
+            </div>
+          </div>
+        </div>
+      ) : (
+        <div style={{ maxWidth: 1280, margin: '0 auto', padding: '24px 20px 56px' }}>
+          {/* Clean, legible loading status bar */}
+          <div
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: 10,
+              marginBottom: 20,
+              padding: '10px 16px',
+              background: '#FFFFFF',
+              borderRadius: 12,
+              border: '1px solid #E5E7EB',
+              width: 'fit-content',
+            }}
+          >
+            <div className="dinego-spinner" />
+            <span style={{ fontSize: '0.9rem', fontWeight: 700, color: '#111827' }}>{label}</span>
+          </div>
+
+          {/* Storefront hero + category pills + card grid skeleton */}
+          <div className="dinego-shimmer" style={{ height: 180, borderRadius: 16, marginBottom: 18 }} />
+
+          <div style={{ display: 'flex', gap: 10, marginBottom: 20, flexWrap: 'wrap' }}>
+            {[96, 120, 108, 132, 92].map((w, idx) => (
+              <div key={idx} className="dinego-shimmer" style={{ width: w, height: 34, borderRadius: 999 }} />
+            ))}
+          </div>
+
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))', gap: 18 }}>
+            {[1, 2, 3, 4].map((i) => (
+              <div
+                key={i}
+                style={{
+                  background: '#FFFFFF',
+                  borderRadius: 14,
+                  border: '1px solid #E5E7EB',
+                  padding: 12,
+                  display: 'flex',
+                  flexDirection: 'column',
+                  gap: 10,
+                }}
+              >
+                <div className="dinego-shimmer" style={{ height: 156, borderRadius: 10 }} />
+                <div className="dinego-shimmer" style={{ height: 16, width: '78%', borderRadius: 6 }} />
+                <div className="dinego-shimmer" style={{ height: 12, width: '54%', borderRadius: 6 }} />
+                <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: 4 }}>
+                  <div className="dinego-shimmer" style={{ height: 14, width: 72, borderRadius: 6 }} />
+                  <div className="dinego-shimmer" style={{ height: 14, width: 56, borderRadius: 6 }} />
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+    </>
+  );
+}
 import type {
   DeliveryDisputeReport,
   DriverProfile,
@@ -170,7 +365,7 @@ export const AppContent: React.FC<AppContentProps> = ({ currentUser, setCurrentU
     return MOCK_DRIVERS;
   });
 
-  const [currentTab, setCurrentTab] = useState<NavTab>(() => {
+  const getDefaultTabForUser = (): NavTab => {
     if (currentUser?.roles?.includes('ADMIN')) return 'admin-overview';
     if (currentUser?.roles?.includes('MERCHANT')) return 'merchant-orders';
     if (currentUser?.roles?.includes('DRIVER')) {
@@ -180,6 +375,11 @@ export const AppContent: React.FC<AppContentProps> = ({ currentUser, setCurrentU
       return isDriverProfileVerified(matchedDriver) ? 'driver-orders' : 'driver-profile';
     }
     return 'home';
+  };
+
+  const [currentTab, setCurrentTab] = useState<NavTab>(() => {
+    const fallbackTab = getDefaultTabForUser();
+    return parseUrlToRoute(window.location.pathname, fallbackTab, currentUser?.roles).tab;
   });
 
   // 2. Merchants state (Each restaurant is 1-to-1 bound to its own account)
@@ -926,7 +1126,48 @@ export const AppContent: React.FC<AppContentProps> = ({ currentUser, setCurrentU
     });
   };
 
-  const [activeBrowseMerchant, setActiveBrowseMerchant] = useState<Merchant>(merchants[0]);
+  const [activeBrowseMerchant, setActiveBrowseMerchant] = useState<Merchant>(() => {
+    const parsed = parseUrlToRoute(window.location.pathname, 'home', currentUser?.roles);
+    if (parsed.merchantId) {
+      const matched = merchants.find((m) => m.id === parsed.merchantId);
+      if (matched) return matched;
+    }
+    return merchants[0];
+  });
+
+  const isPopStateNavRef = useRef(false);
+
+  // Sync currentTab + restaurant ID to browser URL (pushState)
+  useEffect(() => {
+    const targetPath = buildPathFromRoute(
+      currentTab,
+      currentTab === 'restaurant' ? activeBrowseMerchant?.id : undefined,
+    );
+    if (isPopStateNavRef.current) {
+      isPopStateNavRef.current = false;
+      return;
+    }
+    if (window.location.pathname !== targetPath) {
+      window.history.pushState({ tab: currentTab, merchantId: activeBrowseMerchant?.id }, '', targetPath);
+    }
+  }, [currentTab, activeBrowseMerchant?.id]);
+
+  // Support Browser Back / Forward buttons via popstate
+  useEffect(() => {
+    const handlePopState = () => {
+      isPopStateNavRef.current = true;
+      const fallbackTab = getDefaultTabForUser();
+      const parsed = parseUrlToRoute(window.location.pathname, fallbackTab, currentUser?.roles);
+      if (parsed.merchantId) {
+        const matched = merchants.find((m) => m.id === parsed.merchantId);
+        if (matched) setActiveBrowseMerchant(matched);
+      }
+      setCurrentTab(parsed.tab);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    };
+    window.addEventListener('popstate', handlePopState);
+    return () => window.removeEventListener('popstate', handlePopState);
+  }, [currentUser, merchants, drivers]);
 
   const handleSelectMerchant = (merchant: Merchant) => {
     setActiveBrowseMerchant(merchant);
@@ -1737,6 +1978,36 @@ export const AppContent: React.FC<AppContentProps> = ({ currentUser, setCurrentU
       )}
 
       <main style={!isCustomerStorefrontShell ? { height: '100vh', maxHeight: '100vh', overflow: 'hidden', flex: 1 } : { flexGrow: 1 }}>
+        <Suspense
+          fallback={
+            <PageLoaderFallback
+              mode={isCustomerStorefrontShell ? 'storefront' : 'portal'}
+              label={
+                currentTab === 'restaurant'
+                  ? 'Đang mở thực đơn nhà hàng...'
+                  : currentTab === 'orders'
+                    ? 'Đang tải đơn hàng của bạn...'
+                    : currentTab === 'catering'
+                      ? 'Đang mở đặt tiệc lưu động...'
+                      : currentTab === 'group-order'
+                        ? 'Đang tải phòng đặt đơn nhóm...'
+                        : currentTab === 'vouchers'
+                          ? 'Đang săn kho voucher ưu đãi...'
+                          : currentTab === 'checkout'
+                            ? 'Đang chuẩn bị trang thanh toán...'
+                            : currentTab === 'tracking'
+                              ? 'Đang kết nối bản đồ giao nhận...'
+                              : isAdminPortalTab
+                                ? 'Đang mở Trung tâm Quản trị DineGo...'
+                                : isMerchantPortalTab
+                                  ? 'Đang mở Kênh Nhà hàng...'
+                                  : isDriverPortalMode
+                                    ? 'Đang mở Bảng điều khiển Tài xế...'
+                                    : 'Đang tải trang...'
+              }
+            />
+          }
+        >
         {/* 1. CUSTOMER STOREFRONT SHELL */}
         {currentTab === 'home' && (
           <HomePage
@@ -1936,6 +2207,7 @@ export const AppContent: React.FC<AppContentProps> = ({ currentUser, setCurrentU
             />
           )
         )}
+        </Suspense>
       </main>
 
       {isCustomerStorefrontShell && (
@@ -1950,25 +2222,31 @@ export const AppContent: React.FC<AppContentProps> = ({ currentUser, setCurrentU
       )}
 
       {/* Merchant Onboarding & KYC Modal */}
-      <MerchantRegistrationModal
-        isOpen={isMerchantRegisterModalOpen}
-        onClose={() => setIsMerchantRegisterModalOpen(false)}
-        onRegistered={handleMerchantRegistered}
-      />
+      {isMerchantRegisterModalOpen && (
+        <Suspense fallback={null}>
+          <MerchantRegistrationModal
+            isOpen={isMerchantRegisterModalOpen}
+            onClose={() => setIsMerchantRegisterModalOpen(false)}
+            onRegistered={handleMerchantRegistered}
+          />
+        </Suspense>
+      )}
 
       {/* Multi-Actor Authentication Modal */}
-      <AuthModal
-        isOpen={isAuthModalOpen}
-        onClose={() => setIsAuthModalOpen(false)}
-        initialMode={authModalMode}
-        initialRole={authTargetRole}
-        allUsers={users}
-        allMerchants={merchants}
-        allDrivers={drivers}
-        onRegisterMerchantAccount={handleMerchantAccountCreated}
-        onRegisterDriverAccount={handleDriverRegistered}
-        onRegisterCustomerAccount={handleCustomerRegistered}
-        onLoginSuccess={(user) => {
+      {isAuthModalOpen && (
+        <Suspense fallback={null}>
+          <AuthModal
+            isOpen={isAuthModalOpen}
+            onClose={() => setIsAuthModalOpen(false)}
+            initialMode={authModalMode}
+            initialRole={authTargetRole}
+            allUsers={users}
+            allMerchants={merchants}
+            allDrivers={drivers}
+            onRegisterMerchantAccount={handleMerchantAccountCreated}
+            onRegisterDriverAccount={handleDriverRegistered}
+            onRegisterCustomerAccount={handleCustomerRegistered}
+            onLoginSuccess={(user) => {
           setCurrentUser(user);
           localStorage.setItem('dinego_user', JSON.stringify(user));
           setActiveMomoPaymentOrder(null);
@@ -1996,25 +2274,31 @@ export const AppContent: React.FC<AppContentProps> = ({ currentUser, setCurrentU
           }
           window.scrollTo({ top: 0, behavior: 'smooth' });
         }}
-      />
+          />
+        </Suspense>
+      )}
 
       {/* Mandatory Map-Verified Address Setup Modal for Ordering */}
       {isAddressSetupModalOpen && (
-        <AddressSetupModal
-          key={currentUser?.id || 'guest'}
-          isOpen={isAddressSetupModalOpen}
-          currentUser={currentUser}
-          onClose={() => {
-            setIsAddressSetupModalOpen(false);
-            setPendingAfterAddressSetup(null);
-          }}
-          onSaveAddress={handleSaveCustomerAddress}
-        />
+        <Suspense fallback={null}>
+          <AddressSetupModal
+            key={currentUser?.id || 'guest'}
+            isOpen={isAddressSetupModalOpen}
+            currentUser={currentUser}
+            onClose={() => {
+              setIsAddressSetupModalOpen(false);
+              setPendingAfterAddressSetup(null);
+            }}
+            onSaveAddress={handleSaveCustomerAddress}
+          />
+        </Suspense>
       )}
 
       {/* Customer Review & Complaint Modal */}
-      <ReviewModal
-        isOpen={!!reviewModalOrder}
+      {reviewModalOrder && (
+        <Suspense fallback={null}>
+          <ReviewModal
+            isOpen={!!reviewModalOrder}
         onClose={() => setReviewModalOrder(null)}
         order={reviewModalOrder}
         onSubmitted={(data) => {
@@ -2196,7 +2480,9 @@ export const AppContent: React.FC<AppContentProps> = ({ currentUser, setCurrentU
             } catch { }
           }
         }}
-      />
+          />
+        </Suspense>
+      )}
 
       {/* MoMo QR Gateway Modal */}
       {activeMomoPaymentOrder && (
@@ -2296,21 +2582,23 @@ export const AppContent: React.FC<AppContentProps> = ({ currentUser, setCurrentU
           (!currentUser.roles.includes('ADMIN') &&
             !currentUser.roles.includes('MERCHANT') &&
             !currentUser.roles.includes('DRIVER'))) && (
-        <FloatingAiChatWidget
-          currentUser={currentUser}
-          merchants={merchants}
-          menuItems={Object.values(allMenuItems).flat()}
-          onOpenAuthModal={() => handleOpenAuthModal('login', 'CUSTOMER')}
-          onSelectMerchant={(merchant) => {
-            setActiveBrowseMerchant(merchant);
-            setCurrentTab('restaurant');
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-          }}
-          onNavigate={(tab) => {
-            setCurrentTab(tab);
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-          }}
-        />
+        <Suspense fallback={null}>
+          <FloatingAiChatWidget
+            currentUser={currentUser}
+            merchants={merchants}
+            menuItems={Object.values(allMenuItems).flat()}
+            onOpenAuthModal={() => handleOpenAuthModal('login', 'CUSTOMER')}
+            onSelectMerchant={(merchant) => {
+              setActiveBrowseMerchant(merchant);
+              setCurrentTab('restaurant');
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            }}
+            onNavigate={(tab) => {
+              setCurrentTab(tab);
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            }}
+          />
+        </Suspense>
       )}
 
       {/* Prominent High-Visibility Catering Rejection Notification Modal */}
@@ -2470,23 +2758,27 @@ export const AppContent: React.FC<AppContentProps> = ({ currentUser, setCurrentU
       )}
 
       {/* Prominent Customer Approval & Deposit QR Modal */}
-      <CustomerDepositQrModal
-        isOpen={Boolean(isTargetCustomerForApproval && customerApprovalNotice)}
-        notice={customerApprovalNotice}
-        onClose={() => {
-          if (customerApprovalNotice) {
-            const updated = { ...customerApprovalNotice, isDismissed: true };
-            localStorage.setItem('dinego_customer_approval_notice', JSON.stringify(updated));
-          }
-          setCustomerApprovalNotice(null);
-        }}
-        onConfirmPaid={(notice) => {
-          handleCustomerConfirmPaidDeposit(notice);
-        }}
-        onViewOrders={() => {
-          setCurrentTab('orders');
-        }}
-      />
+      {isTargetCustomerForApproval && customerApprovalNotice && (
+        <Suspense fallback={null}>
+          <CustomerDepositQrModal
+            isOpen={Boolean(isTargetCustomerForApproval && customerApprovalNotice)}
+            notice={customerApprovalNotice}
+            onClose={() => {
+              if (customerApprovalNotice) {
+                const updated = { ...customerApprovalNotice, isDismissed: true };
+                localStorage.setItem('dinego_customer_approval_notice', JSON.stringify(updated));
+              }
+              setCustomerApprovalNotice(null);
+            }}
+            onConfirmPaid={(notice) => {
+              handleCustomerConfirmPaidDeposit(notice);
+            }}
+            onViewOrders={() => {
+              setCurrentTab('orders');
+            }}
+          />
+        </Suspense>
+      )}
     </div>
   );
 };

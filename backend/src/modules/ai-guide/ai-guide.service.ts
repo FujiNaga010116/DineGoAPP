@@ -653,7 +653,7 @@ Hãy trả về DUY NHẤT một JSON object hợp lệ đúng định dạng sa
   "recommendedIds": ["id_mon_1"]
 }`;
 
-      const geminiModels = ['gemini-3.8-flash', 'gemini-3.5-flash'];
+      const geminiModels = ['gemini-2.5-flash', 'gemini-3.5-flash-lite', 'gemini-3.5-flash'];
       for (const modelName of geminiModels) {
         if (reply) break;
         try {
@@ -662,7 +662,7 @@ Hãy trả về DUY NHẤT một JSON object hợp lệ đúng định dạng sa
             {
               method: 'POST',
               headers: { 'Content-Type': 'application/json' },
-              signal: AbortSignal.timeout(6000),
+              signal: AbortSignal.timeout(10000),
               body: JSON.stringify({
                 contents: [{ role: 'user', parts: [{ text: fullPrompt }] }],
                 generationConfig: { responseMimeType: 'application/json' },
@@ -746,7 +746,25 @@ Hãy trả về DUY NHẤT một JSON object hợp lệ đúng định dạng sa
           wantsAnother ||
           wantsOneOnly ||
           scoredDishes.some((s) => s.hits > 0) ||
-          ['ăn gì', 'món', 'quán', 'cơm', 'phở', 'bún', 'trà sữa', 'gợi ý'].some((k) => lower.includes(k));
+          [
+            'ăn gì',
+            'món',
+            'quán',
+            'cơm',
+            'phở',
+            'bún',
+            'trà sữa',
+            'gợi ý',
+            'đói',
+            'thèm',
+            'đồ ăn',
+            'khát',
+            'uống',
+            'ngon',
+            'bữa trưa',
+            'bữa tối',
+            'bữa sáng',
+          ].some((k) => lower.includes(k));
         if (wantsFood && fallbackDishes.length > 0) {
           selectedRecommendations = fallbackDishes;
           reply = `Dưới đây là ${fallbackDishes.length} gợi ý món phù hợp trên DineGo:`;

@@ -507,7 +507,7 @@ export const NotificationBell: React.FC<NotificationBellProps> = ({
                     borderRadius: 8,
                     border: 'none',
                     background: 'transparent',
-                    color: '#0284C7',
+                    color: '#009643',
                     fontSize: '0.74rem',
                     fontWeight: 600,
                     cursor: 'pointer',
@@ -595,7 +595,6 @@ export const NotificationBell: React.FC<NotificationBellProps> = ({
                   <option value="CUSTOMER">Gửi: Khách hàng</option>
                   <option value="MERCHANT">Gửi: Cửa hàng</option>
                   <option value="DRIVER">Gửi: Tài xế</option>
-                  <option value="ADMIN">Gửi: Admin</option>
                 </select>
 
                 <select
@@ -724,7 +723,7 @@ export const NotificationBell: React.FC<NotificationBellProps> = ({
                   padding: '4px 10px',
                   borderRadius: 999,
                   border: 'none',
-                  background: filterMode === 'ALL' ? '#0F172A' : 'transparent',
+                  background: filterMode === 'ALL' ? '#00B14F' : 'transparent',
                   color: filterMode === 'ALL' ? '#FFFFFF' : '#64748B',
                   fontSize: '0.74rem',
                   fontWeight: 700,
@@ -740,7 +739,7 @@ export const NotificationBell: React.FC<NotificationBellProps> = ({
                   padding: '4px 10px',
                   borderRadius: 999,
                   border: 'none',
-                  background: filterMode === 'UNREAD' ? '#0F172A' : 'transparent',
+                  background: filterMode === 'UNREAD' ? '#00B14F' : 'transparent',
                   color: filterMode === 'UNREAD' ? '#FFFFFF' : '#64748B',
                   fontSize: '0.74rem',
                   fontWeight: 700,
@@ -776,7 +775,7 @@ export const NotificationBell: React.FC<NotificationBellProps> = ({
           </div>
 
           {/* Notification List */}
-          <div style={{ maxHeight: 380, overflowY: 'auto', display: 'flex', flexDirection: 'column' }}>
+          <div className="no-scrollbar" style={{ maxHeight: 380, overflowY: 'auto', display: 'flex', flexDirection: 'column' }}>
             {displayedNotifications.length === 0 ? (
               <div
                 style={{
@@ -824,7 +823,7 @@ export const NotificationBell: React.FC<NotificationBellProps> = ({
                         ? '#F8FAFC'
                         : isRead
                         ? '#FFFFFF'
-                        : '#F8FAFF',
+                        : '#F4FBF7',
                       cursor: 'pointer',
                       transition: 'background 0.15s ease',
                       display: 'flex',
@@ -876,7 +875,7 @@ export const NotificationBell: React.FC<NotificationBellProps> = ({
                               width: 7,
                               height: 7,
                               borderRadius: '50%',
-                              background: '#0284C7',
+                              background: '#00B14F',
                               flexShrink: 0,
                               marginTop: 5,
                             }}

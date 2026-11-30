@@ -1459,6 +1459,8 @@ export const GroupOrderPage: React.FC<GroupOrderPageProps> = ({
                     <img
                       src={m.coverUrl}
                       alt={m.name}
+                      loading="lazy"
+                      decoding="async"
                       style={{ width: '100%', height: 120, objectFit: 'cover', display: 'block' }}
                     />
                     <div style={{ padding: 14 }}>

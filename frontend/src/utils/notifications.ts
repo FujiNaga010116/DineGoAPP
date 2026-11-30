@@ -118,7 +118,7 @@ const DEFAULT_SEED_NOTIFICATIONS: ActorNotification[] = [
     id: 'notif-seed-cus-1',
     targetRole: 'CUSTOMER',
     category: 'VOUCHER',
-    title: '🎟️ Săn mã Voucher độc quyền từ các Quán ăn yêu thích!',
+    title: 'Săn mã Voucher độc quyền từ các Quán ăn yêu thích!',
     message:
       'Các đối tác nhà hàng vừa phát hành nhiều mã giảm giá trực tiếp tại gian hàng. Lưu mã ngay tại mục Săn Voucher!',
     createdAt: 'Hôm nay, 09:15',
@@ -132,7 +132,7 @@ const DEFAULT_SEED_NOTIFICATIONS: ActorNotification[] = [
     id: 'notif-seed-cus-2',
     targetRole: 'CUSTOMER',
     category: 'ORDER',
-    title: '⭐ Đánh giá món ăn & Nhận phản hồi trực tiếp từ Chủ quán',
+    title: 'Đánh giá món ăn & Nhận phản hồi trực tiếp từ Chủ quán',
     message:
       'Sau khi đơn hàng hoàn tất, bạn có thể gửi đánh giá sao và nhận phản hồi trực tiếp từ nhà hàng ngay trên thẻ đơn hàng.',
     createdAt: 'Hôm nay, 09:40',
@@ -146,7 +146,7 @@ const DEFAULT_SEED_NOTIFICATIONS: ActorNotification[] = [
     id: 'notif-seed-cus-3',
     targetRole: 'CUSTOMER',
     category: 'DELIVERY',
-    title: '📍 Đơn hàng đang được Shipper DineGo Express giao tới bạn',
+    title: 'Đơn hàng đang được Shipper DineGo Express giao tới bạn',
     message:
       'Tài xế đang di chuyển trên lộ trình tối ưu và dự kiến có mặt tại điểm giao trong vòng 15 phút. Theo dõi trực tiếp trên bản đồ!',
     createdAt: 'Hôm nay, 10:10',

@@ -21,6 +21,11 @@ import {
 } from 'lucide-react';
 import { MOCK_MERCHANTS } from '../../../api/client';
 import { calculateHaversineKm } from '../../../utils/routing';
+import {
+  fetchRemoteAdminVouchers,
+  loadAdminVouchers,
+  type ManagedVoucher,
+} from '../../../utils/vouchers';
 import type { Merchant, User } from '../../../types';
 
 interface HomePageProps {
@@ -272,6 +277,17 @@ export const HomePage: React.FC<HomePageProps> = ({
     };
   }, [filterMode]);
   const [timeLeft, setTimeLeft] = useState({ hours: 2, minutes: 45, seconds: 18 });
+  const [liveVouchers, setLiveVouchers] = useState<ManagedVoucher[]>(() => loadAdminVouchers());
+
+  useEffect(() => {
+    let active = true;
+    void fetchRemoteAdminVouchers().then((remote) => {
+      if (active && remote) setLiveVouchers(remote);
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   // Random Recommendation State ("Hôm nay ăn gì?")
   const [randomModalOpen, setRandomModalOpen] = useState(false);
@@ -526,6 +542,23 @@ export const HomePage: React.FC<HomePageProps> = ({
             background: linear-gradient(135deg, #EA580C 0%, #C2410C 100%) !important;
             transform: translateY(-2px) scale(1.02);
             box-shadow: 0 12px 24px rgba(234, 88, 12, 0.4) !important;
+          }
+          .dinego-merchant-card {
+            transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.22s ease, border-color 0.22s ease;
+          }
+          .dinego-merchant-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 14px 30px rgba(15, 23, 42, 0.09);
+            border-color: #BBF7D0 !important;
+          }
+          .dinego-merchant-card .dinego-merchant-img {
+            transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+          }
+          .dinego-merchant-card:hover .dinego-merchant-img {
+            transform: scale(1.05);
+          }
+          .dinego-merchant-card:hover .dinego-merchant-cta {
+            color: #00B14F !important;
           }
         `}</style>
         {/* Soft Decorative Organic Shapes & Warm Glow */}
@@ -1017,6 +1050,8 @@ export const HomePage: React.FC<HomePageProps> = ({
                 <img
                   src={cat.image}
                   alt={cat.name}
+                  loading="lazy"
+                  decoding="async"
                   style={{
                     width: 52,
                     height: 52,
@@ -1386,26 +1421,60 @@ export const HomePage: React.FC<HomePageProps> = ({
             const etaMin = Math.max(15, Math.round(12 + distKm * 3.2));
             const etaMax = etaMin + 10;
 
+            const todayStr = new Date().toISOString().split('T')[0];
+            const storeVoucher = liveVouchers.find(
+              (v) =>
+                v.isActive !== false &&
+                (!v.endDate || v.endDate >= todayStr) &&
+                v.merchantId &&
+                v.merchantId !== 'ALL' &&
+                (v.merchantId === merchant.id ||
+                  (v.merchantName && v.merchantName.toLowerCase() === merchant.name.toLowerCase())),
+            );
+            const voucherPromoLabel = storeVoucher
+              ? storeVoucher.discountType === 'PERCENTAGE'
+                ? `Giảm ${storeVoucher.discountValue}%`
+                : `Giảm ${storeVoucher.discountValue >= 1000 ? `${Math.round(storeVoucher.discountValue / 1000)}k` : `${storeVoucher.discountValue}đ`}`
+              : null;
+
             return (
               <div
                 key={merchant.id}
                 onClick={() => onSelectMerchant(merchant)}
-                className="card-restaurant"
+                className="card-restaurant dinego-merchant-card"
                 style={{
-                  borderRadius: 12,
+                  borderRadius: 16,
                   border: isOutOfRadius ? '1px solid #FECDD3' : '1px solid #E2E8F0',
-                  opacity: isClosed ? 0.72 : isOutOfRadius ? 0.8 : 1,
+                  opacity: isClosed ? 0.72 : isOutOfRadius ? 0.85 : 1,
                   position: 'relative',
                   overflow: 'hidden',
                   cursor: 'pointer',
+                  background: '#FFFFFF',
                 }}
               >
-                <div className="cover-wrapper" style={{ height: 172, position: 'relative' }}>
+                <div className="cover-wrapper" style={{ height: 182, position: 'relative', overflow: 'hidden' }}>
                   <img
                     src={getMerchantCardImage(merchant)}
                     alt={merchant.name}
                     loading="lazy"
-                    style={{ filter: isClosed ? 'grayscale(0.45)' : 'none' }}
+                    className="dinego-merchant-img"
+                    style={{
+                      width: '100%',
+                      height: '100%',
+                      objectFit: 'cover',
+                      display: 'block',
+                      filter: isClosed ? 'grayscale(0.45)' : 'none',
+                    }}
+                  />
+                  <div
+                    aria-hidden="true"
+                    style={{
+                      position: 'absolute',
+                      inset: 0,
+                      background:
+                        'linear-gradient(180deg, rgba(15,23,42,0.02) 45%, rgba(15,23,42,0.58) 100%)',
+                      pointerEvents: 'none',
+                    }}
                   />
                   {isClosed ? (
                     <span
@@ -1413,12 +1482,12 @@ export const HomePage: React.FC<HomePageProps> = ({
                         position: 'absolute',
                         top: 10,
                         left: 10,
-                        background: '#475569',
+                        background: 'rgba(51, 65, 85, 0.92)',
                         color: '#FFFFFF',
                         fontSize: '0.72rem',
-                        fontWeight: 800,
-                        padding: '4px 9px',
-                        borderRadius: 6,
+                        fontWeight: 700,
+                        padding: '4px 10px',
+                        borderRadius: 999,
                       }}
                     >
                       Tạm đóng cửa
@@ -1432,99 +1501,136 @@ export const HomePage: React.FC<HomePageProps> = ({
                         background: '#BE123C',
                         color: '#FFFFFF',
                         fontSize: '0.72rem',
-                        fontWeight: 800,
-                        padding: '4px 9px',
-                        borderRadius: 6,
-                        display: 'inline-flex',
-                        alignItems: 'center',
-                        gap: 4,
-                        boxShadow: '0 2px 6px rgba(0,0,0,0.3)',
-                      }}
-                    >
-                      <AlertTriangle size={12} /> Ngoài bán kính ({distKm.toFixed(1)}km &gt; 15km)
-                    </span>
-                  ) : distKm <= 3.0 ? (
-                    <span
-                      style={{
-                        position: 'absolute',
-                        top: 10,
-                        left: 10,
-                        background: '#00B14F',
-                        color: '#FFFFFF',
-                        fontSize: '0.72rem',
-                        fontWeight: 800,
-                        padding: '4px 9px',
-                        borderRadius: 6,
-                        display: 'inline-flex',
-                        alignItems: 'center',
-                        gap: 4,
-                      }}
-                    >
-                      <Flame size={12} /> Siêu gần ({distKm.toFixed(1)}km)
-                    </span>
-                  ) : (
-                    <span
-                      style={{
-                        position: 'absolute',
-                        top: 10,
-                        left: 10,
-                        background: '#0F172A',
-                        color: '#FFFFFF',
-                        fontSize: '0.7rem',
                         fontWeight: 700,
-                        padding: '3px 8px',
-                        borderRadius: 4,
+                        padding: '4px 10px',
+                        borderRadius: 999,
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        gap: 4,
                       }}
                     >
-                      Đối tác chính thức
+                      <AlertTriangle size={12} /> Ngoài bán kính ({distKm.toFixed(1)}km)
                     </span>
-                  )}
-                  <span className="eta-badge">
-                    <Clock size={12} /> {etaMin}-{etaMax} phút
+                  ) : voucherPromoLabel ? (
+                    <span
+                      style={{
+                        position: 'absolute',
+                        top: 10,
+                        left: 10,
+                        background: 'linear-gradient(135deg, #FF5722 0%, #EA580C 100%)',
+                        color: '#FFFFFF',
+                        fontSize: '0.74rem',
+                        fontWeight: 800,
+                        padding: '4px 10px',
+                        borderRadius: 999,
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        gap: 4,
+                        boxShadow: '0 4px 12px rgba(234, 88, 12, 0.32)',
+                      }}
+                    >
+                      <Tag size={11} /> {voucherPromoLabel}
+                    </span>
+                  ) : null}
+
+                  <span
+                    style={{
+                      position: 'absolute',
+                      bottom: 10,
+                      right: 10,
+                      background: 'rgba(255, 255, 255, 0.94)',
+                      color: '#0F172A',
+                      fontSize: '0.73rem',
+                      fontWeight: 700,
+                      padding: '4px 9px',
+                      borderRadius: 999,
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: 4,
+                      boxShadow: '0 2px 8px rgba(15, 23, 42, 0.16)',
+                      fontVariantNumeric: 'tabular-nums',
+                    }}
+                  >
+                    <Clock size={12} color="#00B14F" />
+                    <span>{etaMin}-{etaMax} phút</span>
+                    <span style={{ color: '#CBD5E1' }}>•</span>
+                    <span style={{ color: isOutOfRadius ? '#E11D48' : '#009643' }}>
+                      {distKm.toFixed(1)} km
+                    </span>
                   </span>
                 </div>
 
-                <div className="info" style={{ padding: 16 }}>
-                  <h3 className="title" style={{ fontSize: '1.02rem', fontWeight: 700, color: '#0F172A' }}>
-                    {merchant.name}
-                  </h3>
-
-                  <div style={{ fontSize: '0.8rem', color: '#64748B', marginBottom: 8 }}>
-                    {merchant.categories?.join(' • ') || 'Ẩm thực Việt Nam'}
-                  </div>
-
+                <div className="info" style={{ padding: '14px 16px 14px' }}>
+                  {/* Tier 1: Name + Rating Pill */}
                   <div
                     style={{
                       display: 'flex',
                       alignItems: 'center',
+                      justifyContent: 'space-between',
                       gap: 8,
-                      fontSize: '0.8rem',
-                      color: '#475569',
-                      marginBottom: 10,
-                      fontVariantNumeric: 'tabular-nums',
-                      flexWrap: 'wrap',
+                      marginBottom: 4,
                     }}
                   >
-                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: 3, color: '#0F172A', fontWeight: 700 }}>
-                      <Star size={13} fill="#F59E0B" color="#F59E0B" />
+                    <h3
+                      className="title"
+                      style={{
+                        fontSize: '1.02rem',
+                        fontWeight: 800,
+                        color: '#0F172A',
+                        margin: 0,
+                        whiteSpace: 'nowrap',
+                        overflow: 'hidden',
+                        textOverflow: 'ellipsis',
+                        flex: 1,
+                      }}
+                    >
+                      {merchant.name}
+                    </h3>
+                    <span
+                      style={{
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        gap: 3,
+                        background: '#FFFBEB',
+                        border: '1px solid #FDE68A',
+                        color: '#B45309',
+                        fontSize: '0.75rem',
+                        fontWeight: 800,
+                        padding: '2px 7px',
+                        borderRadius: 8,
+                        flexShrink: 0,
+                        fontVariantNumeric: 'tabular-nums',
+                      }}
+                    >
+                      <Star size={12} fill="#F59E0B" color="#F59E0B" />
                       {merchant.rating || 4.8}
                     </span>
-                    <span style={{ color: '#CBD5E1' }}>•</span>
-                    <span>{merchant.reviewCount || 500}+ đánh giá</span>
-                    <span style={{ color: '#CBD5E1' }}>•</span>
-                    <span style={{ color: isOutOfRadius ? '#E11D48' : '#00B14F', fontWeight: 700 }}>
-                      📍 {distKm.toFixed(1)} km
-                    </span>
+                  </div>
+
+                  {/* Tier 2: Categories + Single-line Address */}
+                  <div
+                    style={{
+                      fontSize: '0.8rem',
+                      color: '#475569',
+                      fontWeight: 500,
+                      marginBottom: 4,
+                      whiteSpace: 'nowrap',
+                      overflow: 'hidden',
+                      textOverflow: 'ellipsis',
+                    }}
+                  >
+                    {merchant.categories?.join(' • ') || 'Ẩm thực Việt Nam'}
+                    {merchant.reviewCount ? ` • ${merchant.reviewCount}+ đánh giá` : ''}
                   </div>
 
                   <div
                     style={{
-                      fontSize: '0.76rem',
+                      fontSize: '0.75rem',
                       color: '#64748B',
                       display: 'flex',
                       alignItems: 'center',
-                      gap: 5,
-                      marginBottom: 10,
+                      gap: 4,
+                      marginBottom: 11,
                       whiteSpace: 'nowrap',
                       overflow: 'hidden',
                       textOverflow: 'ellipsis',
@@ -1534,6 +1640,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                     <span style={{ overflow: 'hidden', textOverflow: 'ellipsis' }}>{merchant.address}</span>
                   </div>
 
+                  {/* Tier 3: Promo Code / Opening Hours + CTA */}
                   <div
                     style={{
                       paddingTop: 10,
@@ -1541,15 +1648,40 @@ export const HomePage: React.FC<HomePageProps> = ({
                       display: 'flex',
                       alignItems: 'center',
                       justifyContent: 'space-between',
+                      gap: 8,
                       fontSize: '0.76rem',
                     }}
                   >
-                    <span style={{ color: distKm <= 5 ? '#00B14F' : '#64748B', fontWeight: 600, display: 'inline-flex', alignItems: 'center', gap: 4 }}>
-                      {distKm <= 5 ? <Flame size={12} color="#00B14F" /> : <Tag size={12} />}
-                      {distKm <= 5 ? 'Chuẩn độ nóng sốt' : 'Đơn tối thiểu 30k'}
-                    </span>
-                    <span style={{ color: isClosed ? '#64748B' : isOutOfRadius ? '#BE123C' : '#0F172A', fontWeight: 700 }}>
-                      {isClosed ? 'Đang đóng cửa' : isOutOfRadius ? 'Xem menu' : 'Xem thực đơn →'}
+                    {storeVoucher ? (
+                      <span
+                        style={{
+                          color: '#EA580C',
+                          background: '#FFF7ED',
+                          border: '1px solid #FED7AA',
+                          padding: '2px 8px',
+                          borderRadius: 6,
+                          fontWeight: 700,
+                          display: 'inline-flex',
+                          alignItems: 'center',
+                          gap: 4,
+                        }}
+                      >
+                        <Tag size={11} /> Mã {storeVoucher.code}
+                      </span>
+                    ) : (
+                      <span style={{ color: '#64748B', fontWeight: 600 }}>
+                        Mở cửa {merchant.openingHours || '07:00 – 22:00'}
+                      </span>
+                    )}
+                    <span
+                      className="dinego-merchant-cta"
+                      style={{
+                        color: isClosed ? '#64748B' : isOutOfRadius ? '#BE123C' : '#0F172A',
+                        fontWeight: 700,
+                        transition: 'color 0.16s ease',
+                      }}
+                    >
+                      {isClosed ? 'Đang đóng cửa' : isOutOfRadius ? 'Xem menu' : 'Đặt món →'}
                     </span>
                   </div>
                 </div>
@@ -1592,6 +1724,8 @@ export const HomePage: React.FC<HomePageProps> = ({
                   'https://images.unsplash.com/photo-1544025162-d76694265947?w=600&auto=format&fit=crop&q=80'
                 }
                 alt={randomMerchant.name}
+                loading="lazy"
+                decoding="async"
                 style={{ width: '100%', height: '100%', objectFit: 'cover' }}
               />
               <button

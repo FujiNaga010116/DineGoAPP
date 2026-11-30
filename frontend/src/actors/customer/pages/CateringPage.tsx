@@ -1408,6 +1408,8 @@ export const CateringPage: React.FC<CateringPageProps> = ({
                         <img
                           src={pkg.imageUrl}
                           alt={pkg.name}
+                          loading="lazy"
+                          decoding="async"
                           style={{
                             width: '100%',
                             height: '100%',
@@ -1644,6 +1646,8 @@ export const CateringPage: React.FC<CateringPageProps> = ({
                 <img
                   src={selectedPackage.imageUrl}
                   alt={selectedPackage.name}
+                  loading="lazy"
+                  decoding="async"
                   style={{
                     width: 140,
                     height: 115,

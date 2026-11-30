@@ -104,6 +104,14 @@ a {
   background: #94A3B8;
 }
 
+.no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
 /* Layout Containers */
 .container {
   max-width: 1400px;
@@ -470,4 +478,52 @@ a {
 .status-CANCELLED {
   background: var(--danger-light);
   color: #DC2626;
+}
+
+/* Lazy Page Loader & Shimmer Skeletons */
+@keyframes dinegoTopProgress {
+  0% { transform: translateX(-100%); }
+  50% { transform: translateX(0%); }
+  100% { transform: translateX(100%); }
+}
+
+@keyframes dinegoShimmer {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+.dinego-top-loader {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  z-index: 9999;
+  background: rgba(0, 177, 79, 0.14);
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.dinego-top-loader-bar {
+  width: 42%;
+  height: 100%;
+  background: #00B14F;
+  border-radius: 0 4px 4px 0;
+  animation: dinegoTopProgress 1s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+.dinego-shimmer {
+  background: linear-gradient(90deg, #EEF2F6 25%, #E2E8F0 38%, #EEF2F6 63%);
+  background-size: 200% 100%;
+  animation: dinegoShimmer 1.35s ease-in-out infinite;
+}
+
+.dinego-spinner {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  border: 2.5px solid #D1FAE5;
+  border-top-color: #00B14F;
+  animation: spin 0.7s linear infinite;
+  flex-shrink: 0;
 }

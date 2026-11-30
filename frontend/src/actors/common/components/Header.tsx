@@ -288,13 +288,15 @@ export const Header: React.FC<HeaderProps> = ({
 
         {/* Right Section: Notifications, Cart & User Account */}
         <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexShrink: 0 }}>
-          <NotificationBell
-            actorRole="CUSTOMER"
-            userId={currentUser?.id}
-            actorDisplayName={currentUser?.fullName || 'Thực khách'}
-            onNavigate={onNavigate}
-            variant="light"
-          />
+          {currentUser && (
+            <NotificationBell
+              actorRole="CUSTOMER"
+              userId={currentUser.id}
+              actorDisplayName={currentUser.fullName || 'Thực khách'}
+              onNavigate={onNavigate}
+              variant="light"
+            />
+          )}
 
           <button
             onClick={() => onNavigate('checkout')}
